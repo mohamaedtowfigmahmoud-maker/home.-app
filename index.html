@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <!-- منع التكبير والتصغير تماماً -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- إعدادات تحويل الصفحة إلى تطبيق شاشة رئيسية (PWA) -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="المصاريف">
+    <meta name="theme-color" content="#1e293b">
+
+    <!-- روابط أيقونة التطبيق -->
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/5501/5501375.png">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/5501/5501375.png">
+
+    <title>نظام إدارة المصاريف والإيجار الاحترافي</title>
+    <!-- استدعاء خط تجوال العربي -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #1e293b;
+            --primary-light: #334155;
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --success: #10b981;
+            --success-bg: #ecfdf5;
+            --danger: #ef4444;
+            --danger-bg: #fef2f2;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.08), 0 8px 10px -6px rgba(0,0,0,0.01);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* منع السكرول على مستوى الصفحة كلياً */
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            position: fixed;
+            touch-action: none;
+            background-color: var(--bg);
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 650px;
+            height: 100%;
+            margin: 0 auto;
+            padding: 20px 16px 100px 16px;
+            display: flex;
+            flex-direction: column;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 24px;
+            margin: 10px 0 20px 0;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        /* شبكة أزرار الأشخاص */
+        .people-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+            overflow-y: auto;
+            touch-action: pan-y;
+            padding-bottom: 10px;
+        }
+
+        .people-grid::-webkit-scrollbar { display: none; }
+
+        .btn-person {
+            background: var(--card-bg);
+            border: 1px solid #e2e8f0;
+            color: var(--primary);
+            padding: 14px 10px;
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-person:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-person:active {
+            transform: scale(0.96);
+        }
+
+        .btn-add-person {
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            border: none;
+            color: white;
+            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25);
+        }
+
+        .btn-add-person:hover {
+            color: white;
+            background: linear-gradient(135deg, #ea580c, #c2410c);
+        }
+
+        /* الشريط السفلي */
+        .footer-bar {
+            position: absolute;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 32px);
+            max-width: 650px;
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            color: white;
+            padding: 12px 18px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255,255,255,0.1) inset;
+            z-index: 100;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .total-amount {
+            font-size: 13px;
+            color: #94a3b8;
+            font-weight: 500;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .total-amount span {
+            font-size: 20px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .footer-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-action {
+            color: white;
+            border: none;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-action:active { transform: scale(0.95); }
+
+        .btn-discount {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-logs {
+            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        /* الشاشات المنبثقة */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            touch-action: pan-y;
+        }
+
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 420px;
+            box-shadow: var(--shadow-lg);
+            transform: scale(0.85) translateY(20px);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-content h3 {
+            margin-top: 0;
+            margin-bottom: 18px;
+            color: var(--primary);
+            font-size: 18px;
+            font-weight: 800;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--text-main);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            box-sizing: border-box;
+            border: 1.5px solid #e2e8f0;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            transition: var(--transition);
+            outline: none;
+            background: #f8fafc;
+            user-select: auto;
+        }
+
+        .form-group input:focus {
+            border-color: var(--accent);
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-cancel, .btn-save, .btn-clear {
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            font-size: 13px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-cancel { background: #e2e8f0; color: var(--text-muted); }
+        .btn-cancel:hover { background: #cbd5e1; color: var(--text-main); }
+
+        .btn-save {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+        }
+
+        .btn-clear { background: #f1f5f9; color: var(--danger); }
+        .btn-clear:hover { background: #fee2e2; }
+
+        .category-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .btn-cat {
+            padding: 16px 18px;
+            border: none;
+            border-radius: var(--radius-md);
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .btn-cat-income {
+            background: linear-gradient(135deg, #10b981, #059669);
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+        }
+
+        .btn-cat-expense {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.25);
+        }
+
+        .btn-cat:hover { transform: translateY(-2px); }
+
+        .logs-container {
+            max-height: 240px;
+            overflow-y: auto;
+            margin-top: 12px;
+            touch-action: pan-y;
+        }
+
+        .logs-container::-webkit-scrollbar { width: 4px; }
+        .logs-container::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        .log-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            margin-bottom: 8px;
+            background: #f8fafc;
+            border-right: 4px solid #cbd5e1;
+            animation: slideIn 0.3s ease-out forwards;
+        }
+
+        .log-item.income { border-right-color: var(--success); background: var(--success-bg); }
+        .log-item.expense { border-right-color: var(--danger); background: var(--danger-bg); }
+
+        .sub-total {
+            margin-top: 14px;
+            padding: 12px;
+            background: #f1f5f9;
+            border-radius: var(--radius-md);
+            font-weight: 800;
+            text-align: center;
+            font-size: 15px;
+            color: var(--primary);
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translate(-50%, 20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(15px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🏠 إدارة مصاريف وإيجار المنزل</h2>
+    
+    <!-- شبكة أزرار الأشخاص -->
+    <div class="people-grid" id="peopleContainer"></div>
+</div>
+
+<!-- الشريط السفلي -->
+<div class="footer-bar">
+    <div class="total-amount">
+        الصافي المتبقي
+        <span id="totalDisplay">0</span>
+    </div>
+    <div class="footer-actions">
+        <button class="btn-action btn-logs" onclick="openLogsModal()">📜 السجل</button>
+        <button class="btn-action btn-discount" onclick="openDiscountModal()">+ خصم</button>
+    </div>
+</div>
+
+<!-- شاشة منبثقة للدفع (الأشخاص) -->
+<div class="modal" id="paymentModal">
+    <div class="modal-content">
+        <h3 id="modalTitle">تسجيل دفعة</h3>
+        <div class="form-group">
+            <label>المبلغ المرسل:</label>
+            <input type="number" id="payAmount" placeholder="0.00">
+        </div>
+        <div class="form-group">
+            <label>تاريخ الإرسال:</label>
+            <input type="date" id="payDate">
+        </div>
+        <div class="modal-actions" style="justify-content: flex-end;">
+            <button class="btn-cancel" onclick="closeModals()">إلغاء</button>
+            <button class="btn-save" onclick="submitPayment()">حفظ الدفعة</button>
+        </div>
+    </div>
+</div>
+
+<!-- شاشة منبثقة للخصم -->
+<div class="modal" id="discountModal">
+    <div class="modal-content">
+        <h3>تسجيل خصم / مصروف</h3>
+        <div class="form-group">
+            <label>سبب الخصم:</label>
+            <input type="text" id="discReason" placeholder="مثال: فاتورة كهرباء، صيانة...">
+        </div>
+        <div class="form-group">
+            <label>مبلغ الخصم:</label>
+            <input type="number" id="discAmount" placeholder="0.00">
+        </div>
+        <div class="modal-actions" style="justify-content: flex-end;">
+            <button class="btn-cancel" onclick="closeModals()">إلغاء</button>
+            <button class="btn-save" style="background: linear-gradient(135deg, var(--danger), #dc2626);" onclick="submitDiscount()">تأكيد الخصم</button>
+        </div>
+    </div>
+</div>
+
+<!-- شاشة سجل الحركات الرئيسية -->
+<div class="modal" id="logsModal">
+    <div class="modal-content">
+        <h3>سجل الحركات المالية</h3>
+        
+        <div class="category-grid">
+            <button class="btn-cat btn-cat-income" onclick="showSubList('income')">
+                <span>📈 إيرادات الشهر</span>
+                <span>←</span>
+            </button>
+            <button class="btn-cat btn-cat-expense" onclick="showSubList('expense')">
+                <span>📉 خصومات الشهر</span>
+                <span>←</span>
+            </button>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn-clear" onclick="clearLogs()">تصفير الشهر</button>
+            <button class="btn-cancel" onclick="closeModals()">إغلاق</button>
+        </div>
+    </div>
+</div>
+
+<!-- شاشة تفاصيل الإيرادات أو الخصومات -->
+<div class="modal" id="subListModal" style="z-index: 1100;">
+    <div class="modal-content">
+        <h3 id="subListTitle">التفاصيل</h3>
+        
+        <div class="logs-container" id="subLogsList"></div>
+        <div class="sub-total" id="subTotalDisplay">المجموع: 0</div>
+
+        <div class="modal-actions" style="justify-content: flex-end;">
+            <button class="btn-cancel" onclick="closeSubModal()">رجوع للسجل</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // منع التكبير والتصغير المزدوج
+    document.addEventListener('touchstart', function(event) {
+        if (event.touches.length > 1) {
+            event.preventDefault();
+        }
+    }, { passive: false });
+
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', function(event) {
+        const now = (new Date()).getTime();
+        if (now - lastTouchEnd <= 300) {
+            event.preventDefault();
+        }
+        lastTouchEnd = now;
+    }, false);
+
+    let defaultPeople = ["محمد إدريس", "صلاح أكد", "حسن عبده", "أحمد", "محمود"];
+    let people = JSON.parse(localStorage.getItem('house_people')) || defaultPeople;
+    let transactions = JSON.parse(localStorage.getItem('house_transactions')) || [];
+    let selectedPerson = "";
+
+    function formatNumber(num) {
+        return num.toLocaleString('en-US');
+    }
+
+    function saveData() {
+        localStorage.setItem('house_people', JSON.stringify(people));
+        localStorage.setItem('house_transactions', JSON.stringify(transactions));
+    }
+
+    function renderButtons() {
+        const container = document.getElementById('peopleContainer');
+        container.innerHTML = "";
+        
+        people.forEach(name => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-person';
+            btn.innerHTML = `<span>👤</span> ${name}`;
+            btn.onclick = () => openPaymentModal(name);
+            container.appendChild(btn);
+        });
+
+        const addBtn = document.createElement('button');
+        addBtn.className = 'btn-person btn-add-person';
+        addBtn.innerHTML = `<span>➕</span> شخص جديد`;
+        addBtn.onclick = addNewPerson;
+        container.appendChild(addBtn);
+    }
+
+    function addNewPerson() {
+        const newName = prompt("أدخل اسم الشخص الجديد:");
+        if (newName && newName.trim() !== "") {
+            people.push(newName.trim());
+            saveData();
+            renderButtons();
+        }
+    }
+
+    function openModal(id) {
+        const modal = document.getElementById(id);
+        modal.style.display = 'flex';
+        setTimeout(() => modal.classList.add('active'), 10);
+    }
+
+    function closeModal(id) {
+        const modal = document.getElementById(id);
+        modal.classList.remove('active');
+        setTimeout(() => modal.style.display = 'none', 300);
+    }
+
+    function openPaymentModal(name) {
+        selectedPerson = name;
+        document.getElementById('modalTitle').innerText = `تسجيل دفعة: ${name}`;
+        document.getElementById('payAmount').value = "";
+        document.getElementById('payDate').valueAsDate = new Date();
+        openModal('paymentModal');
+    }
+
+    function openDiscountModal() {
+        document.getElementById('discReason').value = "";
+        document.getElementById('discAmount').value = "";
+        openModal('discountModal');
+    }
+
+    function openLogsModal() {
+        openModal('logsModal');
+    }
+
+    function closeModals() {
+        closeModal('paymentModal');
+        closeModal('discountModal');
+        closeModal('logsModal');
+        closeSubModal();
+    }
+
+    function closeSubModal() {
+        closeModal('subListModal');
+    }
+
+    function showSubList(type) {
+        const isIncome = type === 'income';
+        const filtered = transactions.filter(t => t.type === type);
+        
+        document.getElementById('subListTitle').innerText = isIncome ? "قائمة إيرادات الشهر" : "قائمة خصومات الشهر";
+        
+        const subList = document.getElementById('subLogsList');
+        subList.innerHTML = "";
+
+        let subTotal = 0;
+
+        if (filtered.length === 0) {
+            subList.innerHTML = `<p style="text-align: center; color: var(--text-muted); padding: 20px;">لا توجد ${isIncome ? 'إيرادات' : 'خصومات'} مسجلة بعد.</p>`;
+        } else {
+            [...filtered].reverse().forEach(item => {
+                subTotal += item.amount;
+                const div = document.createElement('div');
+                div.className = `log-item ${item.type}`;
+                div.innerHTML = `
+                    <div>
+                        <strong style="color:var(--text-main); font-size:14px;">${item.title}</strong>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-top:2px;">${item.date}</div>
+                    </div>
+                    <div style="font-weight: 800; font-size: 14px; color: ${isIncome ? 'var(--success)' : 'var(--danger)'}">
+                        ${isIncome ? '+' : '-'}${formatNumber(item.amount)}
+                    </div>
+                `;
+                subList.appendChild(div);
+            });
+        }
+
+        document.getElementById('subTotalDisplay').innerText = `إجمالي ${isIncome ? 'الإيرادات' : 'الخصومات'}: ${formatNumber(subTotal)}`;
+        openModal('subListModal');
+    }
+
+    function submitPayment() {
+        const amount = parseFloat(document.getElementById('payAmount').value);
+        const date = document.getElementById('payDate').value;
+
+        if (!amount || amount <= 0 || !date) {
+            alert("يرجى إدخال المبلغ والتاريخ بشكل صحيح");
+            return;
+        }
+
+        transactions.push({
+            type: 'income',
+            title: selectedPerson,
+            amount: amount,
+            date: date
+        });
+
+        saveData();
+        updateUI();
+        closeModals();
+    }
+
+    function submitDiscount() {
+        const reason = document.getElementById('discReason').value;
+        const amount = parseFloat(document.getElementById('discAmount').value);
+
+        if (!reason || !amount || amount <= 0) {
+            alert("يرجى إدخال سبب الخصم والمبلغ بشكل صحيح");
+            return;
+        }
+
+        transactions.push({
+            type: 'expense',
+            title: `خصم: ${reason}`,
+            amount: amount,
+            date: new Date().toISOString().split('T')[0]
+        });
+
+        saveData();
+        updateUI();
+        closeModals();
+    }
+
+    function clearLogs() {
+        if (confirm("هل أنت تأكد من مسح جميع العمليات لبدء شهر جديد؟")) {
+            transactions = [];
+            saveData();
+            updateUI();
+            closeModals();
+        }
+    }
+
+    function updateUI() {
+        const totalDisplay = document.getElementById('totalDisplay');
+        let total = 0;
+
+        transactions.forEach(item => {
+            if (item.type === 'income') total += item.amount;
+            else total -= item.amount;
+        });
+
+        totalDisplay.innerText = formatNumber(total);
+    }
+
+    renderButtons();
+    updateUI();
+</script>
+
+</body>
+</html>
